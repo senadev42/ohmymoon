@@ -8,7 +8,7 @@
 zmodload zsh/datetime  # $EPOCHSECONDS, no fork
 
 typeset -g MOON_STATE=${XDG_CACHE_HOME:-$HOME/.cache}/moon/state
-typeset -g MOON_MAX_AGE=1800   # seconds; sign/mansion/% lit refresh this often
+typeset -g MOON_MAX_AGE=1800   # seconds; sign and % lit refresh this often
 typeset -g MOON_COLOR=153      # 256-colour index; `spectrum_ls` to browse
 
 function prompt_moon() {
@@ -26,18 +26,20 @@ function prompt_moon() {
   [[ -n ${m[emoji]} ]] || return 0  # first run: nothing until the cache exists
 
   local -F 1 age=$(( (now - m[new_epoch]) / 86400.0 ))
+  # Countdown to the NEXT full moon, e.g. "🌕 in 16d10h" (or "🌕 in 5h20m"
+  # on the last day). Shows "🌕 now" once it has arrived, until the refresh.
   local dt=$(( m[full_epoch] - now )) full
   if (( dt <= 0 )); then
-    full='full'
+    full='🌕 now'
   elif (( dt >= 86400 )); then
-    full="○ $(( dt / 86400 ))d$(( dt % 86400 / 3600 ))h"
+    full="🌕 in $(( dt / 86400 ))d$(( dt % 86400 / 3600 ))h"
   else
-    full="○ $(( dt / 3600 ))h$(( dt % 3600 / 60 ))m"
+    full="🌕 in $(( dt / 3600 ))h$(( dt % 3600 / 60 ))m"
   fi
 
   # %% because p10k treats the text as a prompt string
   p10k segment -f $MOON_COLOR \
-    -t "${m[emoji]} ${m[illum]}%% ${age}d ${m[sign_glyph]} ${m[mansion]} ${full}"
+    -t "${m[emoji]} ${m[illum]}%% ${age}d ${m[sign_glyph]} ${full}"
 }
 
 # Lets the segment show up in instant prompt too (it only reads a file).

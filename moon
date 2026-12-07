@@ -4,8 +4,7 @@
   moon          full readout
   moon --cache  quietly write the state file that the p10k segment reads
 
-Tropical zodiac; mansions are the 28 Arabic manazil as equal 12°51′
-divisions starting at 0° Aries.
+Signs use the tropical zodiac.
 """
 import os
 import sys
@@ -27,16 +26,6 @@ SIGNS = [
     ("♌", "Leo"), ("♍", "Virgo"), ("♎", "Libra"), ("♏", "Scorpio"),
     ("♐", "Sagittarius"), ("♑", "Capricorn"), ("♒", "Aquarius"), ("♓", "Pisces"),
 ]
-MANSIONS = [
-    "Al Sharatain", "Al Butain", "Al Thurayya", "Al Dabaran", "Al Haq'a",
-    "Al Han'a", "Al Dhira", "Al Nathra", "Al Tarf", "Al Jabha",
-    "Al Zubra", "Al Sarfa", "Al Awwa", "Al Simak", "Al Ghafr",
-    "Al Zubana", "Al Iklil", "Al Qalb", "Al Shawla", "Al Na'aim",
-    "Al Balda", "Sa'd al Dhabih", "Sa'd Bula", "Sa'd al Su'ud",
-    "Sa'd al Akhbiya", "Al Fargh al Muqaddam", "Al Fargh al Mu'akhkhar",
-    "Batn al Hut",
-]
-MANSION_SPAN = 360 / 28
 
 
 def compute():
@@ -67,7 +56,6 @@ def compute():
         return int(ts.tt_jd(tt).utc_datetime().timestamp())
 
     sign = int(lon // 30)
-    mansion = int(lon // MANSION_SPAN)
     # Principal phases only within ±12° (~1 day) of exact; otherwise the
     # in-between name. A 45° bin would call it "New Moon" ~2 days early.
     nearest = round(angle / 90) % 4
@@ -82,8 +70,6 @@ def compute():
         "sign_glyph": SIGNS[sign][0],
         "sign": SIGNS[sign][1],
         "sign_deg": round(lon % 30, 2),
-        "mansion_num": mansion + 1,
-        "mansion": MANSIONS[mansion],
         "dist_km": round(dist.km),
         "new_epoch": epoch(last_new),
         "full_epoch": epoch(next_full),
@@ -113,10 +99,9 @@ def readout(s):
     if mins == 60:
         deg, mins = deg + 1, 0
     print(f"{s['emoji']}  {s['phase']}  ·  {s['illum']}% lit  ·  {age:.1f} days old")
-    print(f"{s['sign_glyph']}  {s['sign']} {deg}°{mins:02d}′  ·  "
-          f"mansion {s['mansion_num']}, {s['mansion']}")
-    print(f"🌕  full moon in {span(s['full_epoch'] - now)}  "
-          f"({full_local:%a %d %b, %H:%M})")
+    print(f"{s['sign_glyph']}  Moon in {s['sign']} {deg}°{mins:02d}′")
+    print(f"🌕  next full moon in {span(s['full_epoch'] - now)}  "
+          f"(on {full_local:%a %d %b at %H:%M})")
 
 
 def main():
