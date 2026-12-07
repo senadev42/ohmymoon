@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ohmymoon"
+dynamic = ["version"]
+description = "A cute moon almanac for your terminal and prompt: phase, illumination, zodiac sign and a full-moon countdown."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = ["skyfield>=1.42"]
+keywords = ["moon", "moon-phase", "terminal", "prompt", "zsh", "powerlevel10k", "starship", "astronomy"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: System :: Shells",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/senadev42/ohmymoon"
+
+[project.scripts]
+ohmymoon = "ohmymoon.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "ohmymoon.__version__" }
+
+[tool.setuptools.package-data]
+ohmymoon = ["shell/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
